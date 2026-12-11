@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Register | CarePlus Clinic</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="auth-page">
+
+    <header class="auth-navbar">
+        <a href="/" class="auth-logo">CarePlus<span>+</span></a>
+        <a href="/" class="back-home">← Back to Home</a>
+    </header>
+
+    <main class="auth-container">
+
+        <div class="auth-card">
+
+            <div class="auth-icon">✚</div>
+
+            <p class="auth-tagline">WELCOME TO CAREPLUS</p>
+
+            <h1>Create Your Account</h1>
+
+            <p class="auth-description">
+                Register today and make managing your healthcare easier.
+            </p>
+
+            {% if error %}
+                <div class="auth-error">{{ error }}</div>
+            {% endif %}
+
+            {% if success %}
+                <div class="auth-success">{{ success }}</div>
+            {% endif %}
+
+            <form method="POST" action="{{ url_for('register') }}">
+
+                <div class="form-group">
+                    <label for="full_name">Full Name</label>
+                    <input type="text"
+                           id="full_name"
+                           name="full_name"
+                           placeholder="Enter your full name"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email"
+                           id="email"
+                           name="email"
+                           placeholder="Enter your email"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password"
+                           id="password"
+                           name="password"
+                           placeholder="Create a password"
+                           required>
+                </div>
+
+                <button type="submit" class="auth-submit">
+                    Create Account →
+                </button>
+
+            </form>
+
+            <p class="auth-footer">
+                Your health journey starts with CarePlus.
+            </p>
+
+        </div>
+
+    </main>
+
+</body>
+</html>
