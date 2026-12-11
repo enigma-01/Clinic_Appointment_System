@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CarePlus Clinic | Healthcare Made Simple</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header class="navbar">
+        <a href="/" class="logo">CarePlus<span>+</span></a>
+
+        <nav>
+            <a href="/">Home</a>
+            <a href="#about">About</a>
+            <a href="#services">Services</a>
+            <a href="#contact">Contact</a>
+        </nav>
+
+        <div class="nav-buttons">
+            <a href="/login" class="login-btn">Login</a>
+            <a href="/register" class="register-btn">Register</a>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="hero-content">
+                <p class="tagline">YOUR HEALTH, OUR PRIORITY</p>
+
+                <h1>Better Healthcare.<br>
+                    Easier Appointments.</h1>
+
+                <p class="hero-text">
+                    Connect with trusted healthcare professionals
+                    and manage your appointments in one place.
+                </p>
+
+                <a href="/register" class="primary-btn">
+                    Book an Appointment →
+                </a>
+            </div>
+
+            <div class="hero-image">
+                <img
+                    src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=800"
+                    alt="Healthcare professional">
+            </div>
+        </section>
+
+        <section id="about" class="about">
+            <p class="tagline">ABOUT US</p>
+            <h2>Healthcare Designed Around You</h2>
+
+            <p>
+                CarePlus Clinic makes healthcare appointment
+                management simple, convenient and accessible.
+            </p>
+        </section>
+
+        <section id="services" class="services">
+            <p class="tagline">OUR SERVICES</p>
+            <h2>How We Can Help You</h2>
+
+            <div class="service-container">
+                <div class="service-card">
+                    <h3>General Consultation</h3>
+                    <p>Book appointments with general practitioners.</p>
+                </div>
+
+                <div class="service-card">
+                    <h3>Health Checkups</h3>
+                    <p>Schedule routine health examinations.</p>
+                </div>
+
+                <div class="service-card">
+                    <h3>Specialist Consultation</h3>
+                    <p>Connect with healthcare specialists.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact" class="contact">
+            <h2>Contact CarePlus</h2>
+            <p>We are here to help you manage your healthcare appointments.</p>
+        </section>
+    </main>
+
+    <footer>
+        <p>© 2026 CarePlus Clinic. All rights reserved.</p>
+    </footer>
+
+</body>
+</html>
