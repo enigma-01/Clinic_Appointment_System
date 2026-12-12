@@ -2,34 +2,39 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Patient Dashboard | CarePlus</title>
 
     <link rel="stylesheet"
-          href="{{ url_for('static',
-          filename='css/style.css') }}">
+          href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 
 <body>
 
     <header class="navbar">
-        <a href="/" class="logo">CarePlus<span>+</span></a>
+
+        <a href="{{ url_for('dashboard') }}" class="logo">
+            CarePlus<span>+</span>
+        </a>
 
         <nav>
-            <a href="/dashboard">Dashboard</a>
-            <a href="#">Appointments</a>
-            <a href="#">Doctors</a>
-            <a href="#">My Profile</a>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('my_appointments') }}">Appointments</a>
+            <a href="{{ url_for('doctors') }}">Doctors</a>
+            <a href="{{ url_for('my_profile') }}">My Profile</a>
         </nav>
 
         <div class="nav-buttons">
-            <a href="/logout" class="login-btn">Logout</a>
+            <a href="{{ url_for('logout') }}" class="login-btn">
+                Logout
+            </a>
         </div>
+
     </header>
 
     <main>
+
         <section class="dashboard">
 
             <h1>Welcome, {{ user_name }}!</h1>
@@ -41,33 +46,62 @@
 
             <div class="service-container">
 
+                <!-- BOOK APPOINTMENT -->
                 <div class="service-card">
                     <h3>Book an Appointment</h3>
-                    <p>Schedule an appointment with a doctor.</p>
-                    <a href="#">Book Now →</a>
+
+                    <p>
+                        Schedule an appointment with a doctor.
+                    </p>
+
+                    <a href="{{ url_for('doctors') }}">
+                        Book Now →
+                    </a>
                 </div>
 
+                <!-- MY APPOINTMENTS -->
                 <div class="service-card">
                     <h3>My Appointments</h3>
-                    <p>View your upcoming appointments.</p>
-                    <a href="#">View Appointments →</a>
+
+                    <p>
+                        View your upcoming appointments.
+                    </p>
+
+                    <a href="{{ url_for('my_appointments') }}">
+                        View Appointments →
+                    </a>
                 </div>
 
+                <!-- FIND DOCTORS -->
                 <div class="service-card">
                     <h3>Find Doctors</h3>
-                    <p>Explore available healthcare professionals.</p>
-                    <a href="#">View Doctors →</a>
+
+                    <p>
+                        Explore available healthcare professionals.
+                    </p>
+
+                    <a href="{{ url_for('doctors') }}">
+                        View Doctors →
+                    </a>
                 </div>
 
+                <!-- MY PROFILE -->
                 <div class="service-card">
                     <h3>My Profile</h3>
-                    <p>View and manage your account details.</p>
-                    <a href="#">View Profile →</a>
+
+                    <p>
+                        View and manage your account details.
+                    </p>
+
+                    <a href="#">
+                        View Profile →
+                    </a>
                 </div>
 
             </div>
 
         </section>
+
     </main>
 
 </body>

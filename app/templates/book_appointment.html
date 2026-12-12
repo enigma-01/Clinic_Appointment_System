@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Book Appointment | CarePlus+</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f7fc;
+            margin: 0;
+            color: #263d4d;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: 60px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.07);
+        }
+
+        h1 {
+            color: #176f9f;
+            text-align: center;
+        }
+
+        .doctor-info {
+            background: #eaf5fb;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin: 15px 0 7px;
+            font-weight: bold;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            box-sizing: border-box;
+        }
+
+        textarea {
+            height: 100px;
+            resize: vertical;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 25px;
+            background: #176f9f;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #12577d;
+        }
+
+        .error {
+            color: #c62828;
+            margin-bottom: 15px;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #176f9f;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Book an Appointment</h1>
+
+        <p>Schedule your healthcare appointment with CarePlus+.</p>
+
+        <div class="doctor-info">
+            <h3>{{ doctor.full_name }}</h3>
+            <p>{{ doctor.specialization }}</p>
+            <p>{{ doctor.email }}</p>
+        </div>
+
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+
+        <form method="POST">
+
+            <label>Appointment Date</label>
+            <input type="date"
+                   name="appointment_date"
+                   min="{{ now }}"
+                   required>
+
+            <label>Appointment Time</label>
+            <input type="time"
+                   name="appointment_time"
+                   required>
+
+            <label>Reason for Appointment</label>
+            <textarea name="reason"
+                      placeholder="Describe your reason for visiting..."
+                      required></textarea>
+
+            <button type="submit">
+                Confirm Appointment →
+            </button>
+
+        </form>
+
+        <a href="{{ url_for('doctors') }}" class="back">
+            ← Back to Doctors
+        </a>
+
+    </div>
+
+</body>
+</html>

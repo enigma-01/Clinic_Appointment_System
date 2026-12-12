@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Appointments | CarePlus+</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f2f7fc;
+            color: #34495e;
+        }
+
+        nav {
+            background: white;
+            padding: 22px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        nav h2 {
+            color: #28799c;
+            margin: 0;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #34495e;
+            margin-left: 25px;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+
+        .container h1 {
+            color: #263f50;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            margin-bottom: 30px;
+        }
+
+        .appointment-card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .appointment-card h3 {
+            margin-top: 0;
+            color: #28799c;
+        }
+
+        .appointment-card p {
+            color: #657786;
+            margin: 10px 0;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .approved {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .cancelled {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .completed {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .cancel-btn {
+            display: inline-block;
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 15px;
+        }
+
+        .cancel-btn:hover {
+            background: #bd2130;
+        }
+
+        .empty-box {
+            background: white;
+            text-align: center;
+            padding: 60px 20px;
+            border-radius: 12px;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #287fa5;
+            color: white;
+            padding: 12px 22px;
+            text-decoration: none;
+            border-radius: 6px;
+            margin-top: 15px;
+        }
+
+        .btn:hover {
+            background: #206783;
+        }
+
+        .flash-message {
+            padding: 12px 18px;
+            margin-bottom: 20px;
+            border-radius: 6px;
+        }
+
+        .flash-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .flash-info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        @media (max-width: 600px) {
+            nav {
+                padding: 18px;
+                flex-wrap: wrap;
+                gap: 15px;
+            }
+
+            nav a {
+                margin-left: 10px;
+            }
+
+            .container {
+                margin: 20px auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+    <nav>
+        <h2>CarePlus+</h2>
+
+        <div>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('doctors') }}">Doctors</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <div class="container">
+
+        <h1>My Appointments</h1>
+
+        <p class="subtitle">
+            View and manage your healthcare appointments.
+        </p>
+
+        <!-- FLASH MESSAGES -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message flash-{{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        {% if appointments %}
+
+            {% for appointment in appointments %}
+
+                <div class="appointment-card">
+
+                    <div>
+
+                        <h3>
+                            {{ appointment.doctor.full_name }}
+                        </h3>
+
+                        <p>
+                            <strong>Specialization:</strong>
+                            {{ appointment.doctor.specialization }}
+                        </p>
+
+                        <p>
+                            <strong>Date:</strong>
+                            {{ appointment.appointment_date.strftime('%d-%m-%Y') }}
+                        </p>
+
+                        <p>
+                            <strong>Time:</strong>
+                            {{ appointment.appointment_time.strftime('%I:%M %p') }}
+                        </p>
+
+                        <p>
+                            <strong>Reason:</strong>
+                            {{ appointment.reason }}
+                        </p>
+
+                        <!-- CANCEL BUTTON -->
+                        {% if appointment.status != "Cancelled"
+                              and appointment.status != "Completed" %}
+
+                            <form method="POST"
+                                  action="{{ url_for(
+                                      'cancel_appointment',
+                                      appointment_id=appointment.id
+                                  ) }}"
+                                  onsubmit="return confirm(
+                                      'Are you sure you want to cancel this appointment?'
+                                  );">
+
+                                <button type="submit" class="cancel-btn">
+                                    Cancel Appointment
+                                </button>
+
+                            </form>
+
+                        {% endif %}
+
+                    </div>
+
+                    <!-- APPOINTMENT STATUS -->
+                    <div>
+
+                        {% if appointment.status == "Pending" %}
+
+                            <span class="status pending">
+                                Pending
+                            </span>
+
+                        {% elif appointment.status == "Approved" %}
+
+                            <span class="status approved">
+                                Approved
+                            </span>
+
+                        {% elif appointment.status == "Cancelled" %}
+
+                            <span class="status cancelled">
+                                Cancelled
+                            </span>
+
+                        {% elif appointment.status == "Completed" %}
+
+                            <span class="status completed">
+                                Completed
+                            </span>
+
+                        {% else %}
+
+                            <span class="status pending">
+                                {{ appointment.status }}
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty-box">
+
+                <h2>No Appointments Yet</h2>
+
+                <p>
+                    You haven't booked any appointments yet.
+                </p>
+
+                <a href="{{ url_for('doctors') }}" class="btn">
+                    Find a Doctor →
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</body>
+</html>
