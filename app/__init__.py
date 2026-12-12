@@ -10,27 +10,38 @@ from flask import (
 
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
-from datetime import datetime
+from flask_wtf.csrf import CSRFProtect
+from datetime import date, time
 
-# Initialize database and migration
+# Database and migration initialization
 db = SQLAlchemy()
 migrate = Migrate()
 
-def create_app():
+# CSRF protection
+csrf = CSRFProtect()
+
+def create_app(test_config=None):
 
     app = Flask(__name__)
 
-    # Load configuration
+    # Load application configuration
     app.config.from_object("config.Config")
 
-    # Initialize extensions
+    # Apply custom configuration for automated tests
+    if test_config is not None:
+        app.config.update(test_config)
+
+    # Initialize CSRF protection
+    csrf.init_app(app)
+
+    # Initialize database and migrations
     db.init_app(app)
     migrate.init_app(app, db)
 
     # Import database models
     from app.models import User, Doctor, Appointment
 
-    # ---------------- HOME PAGE ----------------
+    # ---------------- HOME ----------------
 
     @app.route("/")
     def home():
@@ -40,7 +51,7 @@ def create_app():
 
     @app.route("/health")
     def health():
-        return {"status": "running"}
+        return {"status": "OK"}
 
     # ---------------- REGISTER ----------------
 
@@ -49,31 +60,26 @@ def create_app():
 
         if request.method == "POST":
 
-            full_name = (
-                request.form.get("full_name") or ""
-            ).strip()
-
-            email = (
-                request.form.get("email") or ""
-            ).strip().lower()
-
+            full_name = (request.form.get("full_name") or "").strip()
+            email = (request.form.get("email") or "").strip().lower()
             password = request.form.get("password") or ""
 
             if not full_name or not email or not password:
-                return render_template(
-                    "register.html",
-                    error="Please fill in all fields."
-                )
+                flash("Please complete all fields.", "error")
+                return render_template("register.html")
 
-            existing_user = User.query.filter_by(
-                email=email
-            ).first()
+            if len(password) < 8:
+                flash(
+                    "Password must contain at least 8 characters.",
+                    "error"
+                )
+                return render_template("register.html")
+
+            existing_user = User.query.filter_by(email=email).first()
 
             if existing_user:
-                return render_template(
-                    "register.html",
-                    error="Email already registered."
-                )
+                flash("Email is already registered.", "error")
+                return render_template("register.html")
 
             new_user = User(
                 full_name=full_name,
@@ -86,10 +92,12 @@ def create_app():
             db.session.add(new_user)
             db.session.commit()
 
-            return render_template(
-                "register.html",
-                success="Registration successful!"
+            flash(
+                "Registration successful. Please log in.",
+                "success"
             )
+
+            return redirect(url_for("login"))
 
         return render_template("register.html")
 
@@ -100,17 +108,14 @@ def create_app():
 
         if request.method == "POST":
 
-            email = (
-                request.form.get("email") or ""
-            ).strip().lower()
-
+            email = (request.form.get("email") or "").strip().lower()
             password = request.form.get("password") or ""
 
-            user = User.query.filter_by(
-                email=email
-            ).first()
+            user = User.query.filter_by(email=email).first()
 
             if user and user.check_password(password):
+
+                session.clear()
 
                 session["user_id"] = user.id
                 session["user_name"] = user.full_name
@@ -120,10 +125,7 @@ def create_app():
 
                 return redirect(url_for("dashboard"))
 
-            return render_template(
-                "login.html",
-                error="Invalid email or password."
-            )
+            flash("Invalid email or password.", "error")
 
         return render_template("login.html")
 
@@ -133,14 +135,15 @@ def create_app():
     def dashboard():
 
         if "user_id" not in session:
+            flash("Please log in to continue.", "error")
             return redirect(url_for("login"))
 
         return render_template(
             "dashboard.html",
-            user_name=session["user_name"]
+            user_name=session.get("user_name")
         )
 
-    # ---------------- DOCTORS PAGE ----------------
+    # ---------------- DOCTORS ----------------
 
     @app.route("/doctors")
     def doctors():
@@ -170,62 +173,53 @@ def create_app():
 
         if request.method == "POST":
 
-            appointment_date = request.form.get(
-                "appointment_date"
-            )
-
-            appointment_time = request.form.get(
-                "appointment_time"
-            )
-
-            reason = (
-                request.form.get("reason") or ""
+            appointment_date_value = (
+                request.form.get("appointment_date")
+                or request.form.get("date")
+                or ""
             ).strip()
 
-            if not appointment_date or not appointment_time or not reason:
+            appointment_time_value = (
+                request.form.get("appointment_time")
+                or request.form.get("time")
+                or ""
+            ).strip()
 
-                return render_template(
-                    "book_appointment.html",
-                    doctor=doctor,
-                    now=datetime.today().strftime("%Y-%m-%d"),
-                    error="Please fill in all fields."
-                )
+            reason = (request.form.get("reason") or "").strip()
 
             try:
+                appointment_date = date.fromisoformat(
+                    appointment_date_value
+                )
 
-                selected_date = datetime.strptime(
-                    appointment_date,
-                    "%Y-%m-%d"
-                ).date()
-
-                selected_time = datetime.strptime(
-                    appointment_time,
-                    "%H:%M"
-                ).time()
-
-                if selected_date < datetime.today().date():
-
-                    return render_template(
-                        "book_appointment.html",
-                        doctor=doctor,
-                        now=datetime.today().strftime("%Y-%m-%d"),
-                        error="Please select today or a future date."
-                    )
+                appointment_time = time.fromisoformat(
+                    appointment_time_value
+                )
 
             except ValueError:
+                flash(
+                    "Please enter a valid appointment date and time.",
+                    "error"
+                )
 
                 return render_template(
                     "book_appointment.html",
-                    doctor=doctor,
-                    now=datetime.today().strftime("%Y-%m-%d"),
-                    error="Invalid date or time."
+                    doctor=doctor
+                )
+
+            if appointment_date < date.today():
+                flash("Please choose a future date.", "error")
+
+                return render_template(
+                    "book_appointment.html",
+                    doctor=doctor
                 )
 
             new_appointment = Appointment(
                 patient_id=session["user_id"],
                 doctor_id=doctor.id,
-                appointment_date=selected_date,
-                appointment_time=selected_time,
+                appointment_date=appointment_date,
+                appointment_time=appointment_time,
                 reason=reason,
                 status="Pending"
             )
@@ -238,12 +232,12 @@ def create_app():
                 "success"
             )
 
-            return redirect(url_for("dashboard"))
+            return redirect(url_for("my_appointments"))
 
         return render_template(
             "book_appointment.html",
             doctor=doctor,
-            now=datetime.today().strftime("%Y-%m-%d")
+            now=date.today().isoformat()
         )
 
     # ---------------- MY APPOINTMENTS ----------------
@@ -257,8 +251,7 @@ def create_app():
         appointments = Appointment.query.filter_by(
             patient_id=session["user_id"]
         ).order_by(
-            Appointment.appointment_date.desc(),
-            Appointment.appointment_time.desc()
+            Appointment.created_at.desc()
         ).all()
 
         return render_template(
@@ -292,25 +285,23 @@ def create_app():
         else:
 
             appointment.status = "Cancelled"
-
             db.session.commit()
 
             flash(
-                "Appointment cancelled successfully!",
+                "Appointment cancelled successfully.",
                 "success"
             )
 
         return redirect(url_for("my_appointments"))
-        # ---------------- MY PROFILE ----------------
+
+    # ---------------- MY PROFILE ----------------
 
     @app.route("/my-profile", methods=["GET", "POST"])
     def my_profile():
 
-        # Check whether the user is logged in
         if "user_id" not in session:
             return redirect(url_for("login"))
 
-        # Fetch the currently logged-in user
         user = User.query.get_or_404(session["user_id"])
 
         if request.method == "POST":
@@ -323,35 +314,118 @@ def create_app():
                 request.form.get("email") or ""
             ).strip().lower()
 
-            # Validate input fields
+            current_password = (
+                request.form.get("current_password") or ""
+            )
+
+            new_password = (
+                request.form.get("new_password") or ""
+            )
+
+            confirm_password = (
+                request.form.get("confirm_password") or ""
+            )
+
             if not full_name or not email:
-                return render_template(
-                    "my_profile.html",
-                    user=user,
-                    error="Please fill in all fields."
+
+                flash(
+                    "Name and email are required.",
+                    "error"
                 )
 
-            # Check whether another user already uses this email
+                return render_template(
+                    "my_profile.html",
+                    user=user
+                )
+
             existing_user = User.query.filter(
                 User.email == email,
                 User.id != user.id
             ).first()
 
             if existing_user:
-                return render_template(
-                    "my_profile.html",
-                    user=user,
-                    error="Email address is already registered."
+
+                flash(
+                    "Email is already registered.",
+                    "error"
                 )
 
-            # Update user details
+                return render_template(
+                    "my_profile.html",
+                    user=user
+                )
+
+            # Change password only when password fields are used
+            if current_password or new_password or confirm_password:
+
+                if not current_password:
+
+                    flash(
+                        "Enter your current password.",
+                        "error"
+                    )
+
+                    return render_template(
+                        "my_profile.html",
+                        user=user
+                    )
+
+                if not user.check_password(current_password):
+
+                    flash(
+                        "Current password is incorrect.",
+                        "error"
+                    )
+
+                    return render_template(
+                        "my_profile.html",
+                        user=user
+                    )
+
+                if not new_password or not confirm_password:
+
+                    flash(
+                        "Enter and confirm your new password.",
+                        "error"
+                    )
+
+                    return render_template(
+                        "my_profile.html",
+                        user=user
+                    )
+
+                if len(new_password) < 8:
+
+                    flash(
+                        "Password must contain at least 8 characters.",
+                        "error"
+                    )
+
+                    return render_template(
+                        "my_profile.html",
+                        user=user
+                    )
+
+                if new_password != confirm_password:
+
+                    flash(
+                        "New passwords do not match.",
+                        "error"
+                    )
+
+                    return render_template(
+                        "my_profile.html",
+                        user=user
+                    )
+
+                user.set_password(new_password)
+
+            # Update profile details
             user.full_name = full_name
             user.email = email
 
-            # Save changes to database
             db.session.commit()
 
-            # Update session information
             session["user_name"] = user.full_name
 
             flash(
@@ -361,7 +435,6 @@ def create_app():
 
             return redirect(url_for("my_profile"))
 
-        # Display profile page
         return render_template(
             "my_profile.html",
             user=user
@@ -381,5 +454,4 @@ def create_app():
 
         return redirect(url_for("login"))
 
-    # Return Flask application
     return app

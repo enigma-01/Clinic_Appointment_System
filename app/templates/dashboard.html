@@ -3,106 +3,228 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarePlus+ | Dashboard</title>
 
-    <title>Patient Dashboard | CarePlus</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
+        body {
+            background: #f7f9fc;
+            color: #333;
+        }
+
+        nav {
+            background: white;
+            padding: 20px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        }
+
+        .logo {
+            color: #176b87;
+            font-size: 26px;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 22px;
+        }
+
+        .nav-links a {
+            color: #333;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .nav-links a:hover {
+            color: #176b87;
+        }
+
+        .logout {
+            border: 1px solid #176b87;
+            color: #176b87 !important;
+            padding: 10px 18px;
+            border-radius: 8px;
+        }
+
+        .container {
+            width: 88%;
+            max-width: 1200px;
+            margin: 45px auto;
+        }
+
+        .welcome {
+            margin-bottom: 30px;
+        }
+
+        .welcome h1 {
+            color: #176b87;
+            margin-bottom: 10px;
+        }
+
+        .welcome p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 7px;
+            margin-bottom: 10px;
+        }
+
+        .alert-success {
+            background: #e5f7ed;
+            color: #176b45;
+        }
+
+        .alert-error {
+            background: #fdeaea;
+            color: #a12626;
+        }
+
+        .alert-info {
+            background: #e8f3fb;
+            color: #185b83;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            min-height: 190px;
+        }
+
+        .card h2 {
+            color: #176b87;
+            font-size: 22px;
+            margin-bottom: 18px;
+        }
+
+        .card p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 18px;
+        }
+
+        .card a {
+            color: #176b87;
+            font-weight: bold;
+            text-decoration: underline;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #888;
+            margin-top: 60px;
+        }
+
+        @media (max-width: 600px) {
+            nav {
+                align-items: flex-start;
+            }
+
+            .nav-links {
+                gap: 14px;
+            }
+
+            .container {
+                width: 92%;
+                margin-top: 30px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-    <header class="navbar">
+    <nav>
+        <div class="logo">CarePlus+</div>
 
-        <a href="{{ url_for('dashboard') }}" class="logo">
-            CarePlus<span>+</span>
-        </a>
-
-        <nav>
+        <div class="nav-links">
             <a href="{{ url_for('dashboard') }}">Dashboard</a>
             <a href="{{ url_for('my_appointments') }}">Appointments</a>
             <a href="{{ url_for('doctors') }}">Doctors</a>
             <a href="{{ url_for('my_profile') }}">My Profile</a>
-        </nav>
-
-        <div class="nav-buttons">
-            <a href="{{ url_for('logout') }}" class="login-btn">
-                Logout
-            </a>
+            <a class="logout" href="{{ url_for('logout') }}">Logout</a>
         </div>
+    </nav>
 
-    </header>
+    <main class="container">
 
-    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="messages">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
 
-        <section class="dashboard">
-
+        <section class="welcome">
             <h1>Welcome, {{ user_name }}!</h1>
+            <p>Manage your healthcare appointments and account from your dashboard.</p>
+        </section>
 
-            <p>
-                Welcome to your CarePlus patient dashboard.
-                Manage your healthcare appointments here.
-            </p>
+        <section class="cards">
 
-            <div class="service-container">
+            <div class="card">
+                <h2>Find Doctors</h2>
+                <p>Browse our available doctors and choose a healthcare professional.</p>
+                <a href="{{ url_for('doctors') }}">View Doctors →</a>
+            </div>
 
-                <!-- BOOK APPOINTMENT -->
-                <div class="service-card">
-                    <h3>Book an Appointment</h3>
+            <div class="card">
+                <h2>Book Appointment</h2>
+                <p>Book an appointment with one of our available doctors.</p>
+                <a href="{{ url_for('doctors') }}">Book Appointment →</a>
+            </div>
 
-                    <p>
-                        Schedule an appointment with a doctor.
-                    </p>
+            <div class="card">
+                <h2>My Appointments</h2>
+                <p>View your appointments and check their current status.</p>
+                <a href="{{ url_for('my_appointments') }}">View Appointments →</a>
+            </div>
 
-                    <a href="{{ url_for('doctors') }}">
-                        Book Now →
-                    </a>
-                </div>
-
-                <!-- MY APPOINTMENTS -->
-                <div class="service-card">
-                    <h3>My Appointments</h3>
-
-                    <p>
-                        View your upcoming appointments.
-                    </p>
-
-                    <a href="{{ url_for('my_appointments') }}">
-                        View Appointments →
-                    </a>
-                </div>
-
-                <!-- FIND DOCTORS -->
-                <div class="service-card">
-                    <h3>Find Doctors</h3>
-
-                    <p>
-                        Explore available healthcare professionals.
-                    </p>
-
-                    <a href="{{ url_for('doctors') }}">
-                        View Doctors →
-                    </a>
-                </div>
-
-                <!-- MY PROFILE -->
-                <div class="service-card">
-                    <h3>My Profile</h3>
-
-                    <p>
-                        View and manage your account details.
-                    </p>
-
-                    <a href="#">
-                        View Profile →
-                    </a>
-                </div>
-
+            <div class="card">
+                <h2>My Profile</h2>
+                <p>View and manage your account details and password.</p>
+                <a href="{{ url_for('my_profile') }}">View Profile →</a>
             </div>
 
         </section>
-
     </main>
+
+    <footer>
+        © 2026 CarePlus+ | Healthcare Appointment System
+    </footer>
 
 </body>
 </html>

@@ -1,12 +1,17 @@
+from flask_wtf.csrf import CSRFProtect
 from datetime import datetime
 from app import db
 
-# 1. USER MODEL
+# ---------------- USER MODEL ----------------
+
 class User(db.Model):
 
     __tablename__ = "users"
 
-    id = db.Column(db.Integer, primary_key=True)
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
 
     full_name = db.Column(
         db.String(100),
@@ -35,22 +40,31 @@ class User(db.Model):
         back_populates="patient"
     )
 
+    # Hash and store the password
     def set_password(self, password):
         from werkzeug.security import generate_password_hash
+
         self.password_hash = generate_password_hash(password)
 
+    # Verify the entered password
     def check_password(self, password):
         from werkzeug.security import check_password_hash
+
         return check_password_hash(
-            self.password_hash, password
+            self.password_hash,
+            password
         )
-    
-# 2. DOCTOR MODEL
+
+# ---------------- DOCTOR MODEL ----------------
+
 class Doctor(db.Model):
 
     __tablename__ = "doctors"
 
-    id = db.Column(db.Integer, primary_key=True)
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
 
     full_name = db.Column(
         db.String(100),
@@ -78,12 +92,16 @@ class Doctor(db.Model):
         back_populates="doctor"
     )
 
-# 3. APPOINTMENT MODEL
+# ---------------- APPOINTMENT MODEL ----------------
+
 class Appointment(db.Model):
 
     __tablename__ = "appointments"
 
-    id = db.Column(db.Integer, primary_key=True)
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
 
     patient_id = db.Column(
         db.Integer,

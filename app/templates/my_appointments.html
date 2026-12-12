@@ -156,6 +156,11 @@
             color: #0c5460;
         }
 
+        .flash-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
         @media (max-width: 600px) {
             nav {
                 padding: 18px;
@@ -190,20 +195,23 @@
     <!-- MAIN CONTENT -->
     <div class="container">
 
+        <!-- FLASH MESSAGES -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message flash-{{ category }}"
+                         role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
         <h1>My Appointments</h1>
 
         <p class="subtitle">
             View and manage your healthcare appointments.
         </p>
-
-        <!-- FLASH MESSAGES -->
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% for category, message in messages %}
-                <div class="flash-message flash-{{ category }}">
-                    {{ message }}
-                </div>
-            {% endfor %}
-        {% endwith %}
 
         {% if appointments %}
 
@@ -237,7 +245,7 @@
                             {{ appointment.reason }}
                         </p>
 
-                        <!-- CANCEL BUTTON -->
+                        <!-- CANCEL APPOINTMENT -->
                         {% if appointment.status != "Cancelled"
                               and appointment.status != "Completed" %}
 
@@ -249,6 +257,11 @@
                                   onsubmit="return confirm(
                                       'Are you sure you want to cancel this appointment?'
                                   );">
+
+                                <!-- CSRF security token -->
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="{{ csrf_token() }}">
 
                                 <button type="submit" class="cancel-btn">
                                     Cancel Appointment
