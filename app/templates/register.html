@@ -48,7 +48,13 @@
                 {% endif %}
             {% endwith %}
 
+            <!-- Registration Form -->
             <form method="POST" action="{{ url_for('register') }}">
+
+                <!-- CSRF security token -->
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
 
                 <div class="form-group">
                     <label for="full_name">Full Name</label>
